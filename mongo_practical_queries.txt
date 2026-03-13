@@ -1,0 +1,148 @@
+// Database creation / selection
+use collegeDB
+show dbs
+
+// Collection creation
+db.createCollection("students")
+show collections
+
+// Insert documents (CREATE)
+db.students.insertOne({
+  name: "Rahul",
+  age: 21,
+  course: "BSc IT",
+  marks: 78
+})
+
+db.students.insertMany([
+  {
+    name: "Amit",
+    age: 22,
+    course: "BSc IT",
+    marks: 85
+  },
+  {
+    name: "Priya",
+    age: 20,
+    course: "BCom",
+    marks: 65
+  },
+  {
+    name: "Sneha",
+    age: 23,
+    course: "BSc CS",
+    marks: 90
+  },
+  {
+    name: "Rohit",
+    age: 21,
+    course: "BSc IT",
+    marks: 55
+  },
+  {
+    name: "Neha",
+    age: 22,
+    course: "BCom",
+    marks: 72
+  }
+])
+
+// Read documents (READ)
+db.students.find()
+db.students.find().pretty()
+db.students.find({ name: "Rahul" })
+
+// Comparison operators: $gt, $lt, $gte, $lte
+db.students.find({ marks: { $gt: 70 } })
+db.students.find({ marks: { $lt: 70 } })
+db.students.find({ marks: { $gte: 80 } })
+db.students.find({ marks: { $lte: 60 } })
+
+// Sorting
+db.students.find().sort({ marks: 1 })
+db.students.find().sort({ marks: -1 })
+
+// Limit and skip
+db.students.find().limit(3)
+db.students.find().skip(2)
+db.students.find().skip(2).limit(3)
+
+// Update documents (UPDATE)
+db.students.updateOne(
+  { name: "Rahul" },
+  { $set: { marks: 82 } }
+)
+
+db.students.updateMany(
+  { course: "BSc IT" },
+  { $set: { course: "BSc Information Technology" } }
+)
+
+// Delete documents (DELETE)
+db.students.deleteOne({ name: "Rohit" })
+db.students.deleteMany({ marks: { $lt: 60 } })
+
+// Count documents
+db.students.countDocuments()
+
+// Drop collection and database
+db.students.drop()
+db.dropDatabase()
+
+// FULL EXAMPLE (marks > 70, sort desc, skip 1, limit 2)
+db.students.find({ marks: { $gt: 70 } })
+  .sort({ marks: -1 })
+  .skip(1)
+  .limit(2)
+
+// PROJECTION EXAMPLES (skip columns like _id)
+
+// Hide _id for all students
+db.students.find({}, { _id: 0 })
+
+// Show only name and marks, hide _id
+db.students.find({}, { name: 1, marks: 1, _id: 0 })
+
+// Hide age and course (show others including _id)
+db.students.find({}, { age: 0, course: 0 })
+
+// Condition + projection: marks > 70, hide _id, show name and marks
+db.students.find(
+  { marks: { $gt: 70 } },
+  { _id: 0, name: 1, marks: 1 }
+)
+
+// Condition + projection: marks < 80, hide _id
+db.students.find(
+  { marks: { $lt: 80 } },
+  { _id: 0, name: 1, marks: 1 }
+)
+
+// Sorting + projection
+db.students.find(
+  {},
+  { _id: 0, name: 1, marks: 1 }
+).sort({ marks: -1 })
+
+// Projection + limit
+db.students.find(
+  {},
+  { _id: 0, name: 1, marks: 1 }
+).limit(2)
+
+// Projection + skip + limit
+db.students.find(
+  {},
+  { _id: 0, name: 1, marks: 1 }
+).skip(1).limit(2)
+
+// ADVANCED EXAMPLE:
+// marks > 60, show only name and marks, sort by marks desc, skip 1, limit 2
+db.students.find(
+  { marks: { $gt: 60 } },
+  { _id: 0, name: 1, marks: 1 }
+)
+.sort({ marks: -1 })
+.skip(1)
+.limit(2)
+
